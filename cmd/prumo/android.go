@@ -300,8 +300,22 @@ func installAPK(version string, artifact androidArtifact, args []string) error {
 		}
 		serial = devices[n-1]
 	}
-	if err := run(".", adb, "-s", serial, "install", "-r", apk); err != nil {
-		return fmt.Errorf("ADB recusou a instalação. Confira a mensagem acima. Para atualizar, use o mesmo pacote, a assinatura da versão instalada e um versionCode compatível. O comando não desinstala o app: %w", err)
+	fmt.Println(">", adb, "-s", serial, "install -r", apk)
+	result, err := exec.Command(adb, "-s", serial, "install", "-r", apk).CombinedOutput()
+	fmt.Print(string(result))
+	if err != nil {
+		return fmt.Errorf("%s %w", installFailure(string(result)), err)
 	}
 	return nil
+}
+
+func installFailure(result string) string {
+	switch {
+	case strings.Contains(result, "INSTALL_FAILED_UPDATE_INCOMPATIBLE"):
+		return "O APK tem uma assinatura diferente da versão instalada. Mantenha o app instalado e gere a atualização com a chave original. Se precisar trocar de canal, exporte um backup antes."
+	case strings.Contains(result, "INSTALL_FAILED_VERSION_DOWNGRADE"):
+		return "Este APK tem um versionCode inferior ao instalado. Gere um APK com versionCode maior e mantenha o app instalado."
+	default:
+		return "O Android recusou a instalação. Confira o motivo acima e mantenha a instalação atual para preservar os dados."
+	}
 }

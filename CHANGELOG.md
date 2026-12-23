@@ -1,5 +1,12 @@
 # Histórico de versões do Prumo
 
+## [0.3.1]
+
+### Corrigido
+
+- O orçamento abre assim que o login com e-mail ou Google é concluído. O cadastro e a saída também atualizam a tela assim que o Firebase confirma a operação.
+- O instalador pela CLI explica quando a atualização é recusada por assinatura diferente ou por uma versão inferior e orienta a preservar a instalação e os dados.
+
 ## [0.3.0] - 2026-12-23
 
 ### Adicionado

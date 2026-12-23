@@ -44,14 +44,16 @@ O build imprime no terminal os caminhos completos do APK e do AAB que salvou. O 
 
 | Canal | APK | AAB |
 | --- | --- | --- |
-| Depuração | `dist/android/debug/prumo-0.3.0.apk` | `dist/android/debug/prumo-0.3.0.aab` |
-| Produção | `dist/android/production/prumo-0.3.0.apk` | `dist/android/production/prumo-0.3.0.aab` |
+| Depuração | `dist/android/debug/prumo-0.3.1.apk` | `dist/android/debug/prumo-0.3.1.aab` |
+| Produção | `dist/android/production/prumo-0.3.1.apk` | `dist/android/production/prumo-0.3.1.aab` |
 
 Para instalar via ADB, use `go run ./cmd/prumo android install [SERIAL]` para debug ou `go run ./cmd/prumo android install-release [SERIAL]` para produção. Sem serial, a CLI permite escolher quando há mais de um dispositivo conectado.
 
 ### Atualizar sem perder os dados
 
 Mantenha o mesmo ID do app e a mesma chave do APK instalado. Aumente o `versionCode` a cada versão distribuída. Esse código fica em `prumo.config.json` e também pode ser sobrescrito por `PRUMO_ANDROID_VERSION_CODE`. Use um novo `versionName` para manter os arquivos da versão anterior na pasta de distribuição.
+
+Se o Android mostrar **App não instalado**, mantenha o Prumo instalado e faça um backup em **Configurações → Exportar e restaurar**. Compare a assinatura e o código da versão com os do APK anterior. Se ambos os arquivos estiverem disponíveis, execute `apksigner verify --print-certs ARQUIVO.apk` com cada um e compare o SHA-256 do certificado. Os lançamentos ficam no aparelho. Após desinstalar, use um backup exportado anteriormente para restaurá-los.
 
 Para atualizar o Prumo oficial já instalado, use uma atualização publicada pelo mantenedor no canal original de instalação. O responsável por esse canal assina a atualização com a chave correspondente. [Como o Android verifica atualizações](https://developer.android.com/google/play/app-updates)
 

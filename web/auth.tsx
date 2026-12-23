@@ -1,5 +1,6 @@
 import {Capacitor,registerPlugin} from '@capacitor/core'
 import type {PluginListenerHandle} from '@capacitor/core'
+import {App} from '@capacitor/app'
 import {UserRound} from 'lucide-react'
 import {createContext,useContext,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import type {ReactNode} from 'react'
@@ -30,6 +31,7 @@ const auth=registerPlugin<{
   signOut():Promise<unknown>
 }>('PrumoAuth')
 const SessionContext=createContext<AuthState['user']>(null)
+const SignOutContext=createContext<()=>Promise<void>>(async()=>{})
 const android=Capacitor.getPlatform()==='android'
 const localDevelopment=import.meta.env.DEV&&!Capacitor.isNativePlatform()
 const unavailableMessage='O login do Prumo não está configurado nesta versão.'
@@ -69,36 +71,52 @@ export function AuthGate({children}:{children:ReactNode}){
   const [state,setState]=useState<AuthState|null>(null)
   const [failed,setFailed]=useState(false)
   const [revision,retry]=useState(0)
+  const statusRequest=useRef(0)
+  const session=useRef<AuthState|null>(null)
   const location=useLocation()
   const navigate=useNavigate()
+
+  const applyState=(value:unknown)=>{
+    const next=authState.parse(value)
+    session.current=next
+    setState(next)
+    setFailed(false)
+  }
+
+  const completeSignIn=async(response:Promise<unknown>)=>{
+    const stateAfterSignIn=authState.safeParse(await response)
+    const current=stateAfterSignIn.success&&stateAfterSignIn.data.user
+      ? stateAfterSignIn : authState.safeParse(await auth.status())
+    if(!current.success||!current.data.user)throw new Error('A sessão ainda não foi aberta. Tente entrar novamente.')
+    statusRequest.current++
+    applyState(current.data)
+  }
+
+  const signOut=async()=>{
+    const response=await auth.signOut()
+    statusRequest.current++
+    applyState(response)
+  }
 
   useEffect(()=>{
     if(!android)return
     let active=true
-    let receivedEvent=false
-    let subscription:PluginListenerHandle|undefined
-    const receive=(value:unknown)=>{
-      if(!active)return
-      const parsed=authState.safeParse(value)
-      if(parsed.success){setState(parsed.data);setFailed(false)}
-      else{setState(null);setFailed(true)}
-    }
-    const connect=async()=>{
+    const refresh=async()=>{
+      const request=++statusRequest.current
       try{
-        const listener=await auth.addListener('sessionChanged',value=>{
-          receivedEvent=true
-          receive(value)
-        })
-        if(!active){await listener.remove();return}
-        subscription=listener
-        const initial=await auth.status()
-        if(!receivedEvent)receive(initial)
+        const current=await auth.status()
+        if(active&&request===statusRequest.current)applyState(current)
       }catch{
-        if(active&&!receivedEvent){setState(null);setFailed(true)}
+        if(active&&request===statusRequest.current&&!session.current)setFailed(true)
       }
     }
-    void connect()
-    return ()=>{active=false;void subscription?.remove()}
+    const watch=auth.addListener('sessionChanged',()=>{if(active)void refresh()}).catch(()=>undefined)
+    const resume=App.addListener('appStateChange',({isActive})=>{if(active&&isActive)void refresh()}).catch(()=>undefined)
+    void refresh()
+    return ()=>{
+      active=false
+      for(const listener of [watch,resume])void listener.then(handle=>handle?.remove()).catch(()=>{})
+    }
   },[revision])
 
   useLayoutEffect(()=>{
@@ -107,18 +125,20 @@ export function AuthGate({children}:{children:ReactNode}){
   },[state,location.pathname,navigate])
 
   if(localDevelopment)return children
-  if(state?.user)return <SessionContext.Provider value={state.user}>{children}</SessionContext.Provider>
+  if(state?.user)return <SessionContext.Provider value={state.user}>
+    <SignOutContext.Provider value={signOut}>{children}</SignOutContext.Provider>
+  </SessionContext.Provider>
   return <LoginScreen>
     {!android||state?.configured===false?<Empty>{unavailableMessage}</Empty>:
       failed?<Empty action={<Button onClick={()=>{setFailed(false);retry(value=>value+1)}}>Tentar novamente</Button>}>
         Não foi possível verificar sua sessão.
       </Empty>:
-      state?<SignInForm googleAvailable={state.googleAvailable}/>:
+      state?<SignInForm googleAvailable={state.googleAvailable} completeSignIn={completeSignIn}/>:
       <p className={s.status} role="status">Verificando sessão…</p>}
   </LoginScreen>
 }
 
-function SignInForm({googleAvailable}:{googleAvailable:boolean}){
+function SignInForm({googleAvailable,completeSignIn}:{googleAvailable:boolean;completeSignIn:(response:Promise<unknown>)=>Promise<void>}){
   const [mode,setMode]=useState<Mode>('login')
   const [email,setEmail]=useState('')
   const [password,setPassword]=useState('')
@@ -135,9 +155,9 @@ function SignInForm({googleAvailable}:{googleAvailable:boolean}){
       await auth.resetPassword({email:options.email})
       setNotice('Se houver uma conta com esse e-mail, você receberá instruções para redefinir a senha.')
     }else if(mode==='create'){
-      await auth.createAccount(options)
+      await completeSignIn(auth.createAccount(options))
     }else{
-      await auth.signInEmail(options)
+      await completeSignIn(auth.signInEmail(options))
     }
   })
   return <section className={styles.card}>
@@ -160,7 +180,7 @@ function SignInForm({googleAvailable}:{googleAvailable:boolean}){
       {googleAvailable&&<>
         <div className={styles.divider} aria-hidden>ou</div>
         <Button className={styles.google} variant="secondary" disabled={busy!==null} busy={busy==='google'}
-          onClick={()=>void run('google',async()=>{await auth.signInGoogle()})}>
+          onClick={()=>void run('google',()=>completeSignIn(auth.signInGoogle()))}>
           <img className={styles.googleMark} src={googleMark} alt="" width="20" height="20"/>
           Continuar com Google
         </Button>
@@ -178,6 +198,7 @@ function SignInForm({googleAvailable}:{googleAvailable:boolean}){
 export function AccountPage(){
   const navigate=useNavigate()
   const user=useContext(SessionContext)
+  const signOut=useContext(SignOutContext)
   const {busy,failure,run}=useAuthAction()
   const home=()=>navigate('/')
   return <div className={styles.account}>
@@ -194,7 +215,7 @@ export function AccountPage(){
         <small className={s.meta}>{user.provider==='google'?'Conectado pelo Google':'Conectado por e-mail'}</small>
       </div>
       <Button onClick={home}>Voltar ao orçamento</Button>
-      <Button variant="secondary" busy={busy==='logout'} onClick={()=>void run('logout',async()=>{await auth.signOut()})}>Sair da conta</Button>
+      <Button variant="secondary" busy={busy==='logout'} onClick={()=>void run('logout',signOut)}>Sair da conta</Button>
       {failure&&<p className={s.error} role="alert">{failure}</p>}
     </section>:<Empty>O login Android está indisponível na interface de desenvolvimento.</Empty>}
   </div>
