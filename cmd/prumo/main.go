@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,7 +11,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"strconv"
 	"strings"
 	"time"
 
@@ -50,6 +48,9 @@ func sdk() string {
 }
 func exists(path string) bool { _, err := os.Stat(path); return err == nil }
 func run(dir, name string, args ...string) error {
+	return runWithEnv(dir, nil, name, args...)
+}
+func runWithEnv(dir string, env []string, name string, args ...string) error {
 	fmt.Println(">", name, strings.Join(args, " "))
 	var cmd *exec.Cmd
 	if windows && (strings.HasSuffix(name, ".cmd") || strings.HasSuffix(name, ".bat")) {
@@ -58,6 +59,9 @@ func run(dir, name string, args ...string) error {
 		cmd = exec.Command(name, args...)
 	}
 	cmd.Dir = dir
+	if len(env) != 0 {
+		cmd.Env = append(os.Environ(), env...)
+	}
 	cmd.Stdin = os.Stdin
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
@@ -92,6 +96,7 @@ func doctor() error {
 	check("Android Build Tools 36", exists(filepath.Join(sdk(), "build-tools", "36.0.0", "source.properties")), "Instale build-tools;36.0.0.")
 	check("Android NDK "+ndkVersion, exists(filepath.Join(os.Getenv("ANDROID_NDK_HOME"), "source.properties")), "Instale ndk;"+ndkVersion+".")
 	check("ADB", exists(filepath.Join(sdk(), "platform-tools", executable("adb"))), "Instale platform-tools.")
+	check("Firebase Android", exists(filepath.Join("android", "app", "google-services.json")), "Baixe a configuração do cliente Firebase e salve em android/app/google-services.json.")
 	check("Gradle Wrapper", exists(filepath.Join("android", "gradle", "wrapper", "gradle-wrapper.jar")), "Recupere android/gradle/wrapper do projeto.")
 	if missing > 0 {
 		return fmt.Errorf("%d dependências ausentes", missing)
@@ -131,106 +136,6 @@ func bind() error {
 	}
 	return run(".", filepath.Join(dir, executable("gomobile")), "bind", "-target=android/arm64,android/amd64", "-androidapi=24", "-o", aar, "./mobile")
 }
-func android(bundle bool) error {
-	if err := doctor(); err != nil {
-		return err
-	}
-	if err := dependencies(); err != nil {
-		return err
-	}
-	if err := bind(); err != nil {
-		return err
-	}
-	if err := run(".", script("npm"), "run", "build"); err != nil {
-		return err
-	}
-	if err := run(".", filepath.Join("node_modules", ".bin", script("cap")), "sync", "android"); err != nil {
-		return err
-	}
-	task, src, dest := "assembleDebug", "app/build/outputs/apk/debug/app-debug.apk", "prumo-debug.apk"
-	if bundle {
-		task, src, dest = "bundleRelease", "app/build/outputs/bundle/release/app-release.aab", "prumo-release.aab"
-	}
-	if windows {
-		if err := run("android", "gradlew.bat", "--console=plain", task); err != nil {
-			return err
-		}
-	} else if err := run("android", "sh", "./gradlew", "--console=plain", task); err != nil {
-		return err
-	}
-	output := filepath.Join("dist", "android", dest)
-	if err := os.MkdirAll(filepath.Dir(output), 0755); err != nil {
-		return err
-	}
-	in, err := os.Open(filepath.Join("android", src))
-	if err != nil {
-		return err
-	}
-	defer in.Close()
-	out, err := os.Create(output)
-	if err != nil {
-		return err
-	}
-	_, err = io.Copy(out, in)
-	closeErr := out.Close()
-	if err != nil {
-		return err
-	}
-	if closeErr != nil {
-		return closeErr
-	}
-	fmt.Println(output)
-	if bundle && os.Getenv("PRUMO_KEYSTORE") == "" {
-		fmt.Println("Bundle sem assinatura.")
-	}
-	return nil
-}
-func install(args []string) error {
-	setup()
-	if len(args) > 1 {
-		return errors.New("Uso: prumo android install [serial]")
-	}
-	apk := filepath.Join("dist", "android", "prumo-debug.apk")
-	if !exists(apk) {
-		if err := android(false); err != nil {
-			return err
-		}
-	}
-	adb := filepath.Join(sdk(), "platform-tools", executable("adb"))
-	data, err := exec.Command(adb, "devices").Output()
-	if err != nil {
-		return err
-	}
-	devices := []string{}
-	for _, line := range strings.Split(string(data), "\n") {
-		fields := strings.Fields(line)
-		if len(fields) >= 2 && fields[1] == "device" {
-			devices = append(devices, fields[0])
-		}
-	}
-	if len(devices) == 0 {
-		return errors.New("Inicie um emulador ou conecte um aparelho autorizado no ADB.")
-	}
-	var serial string
-	if len(args) == 1 {
-		serial = args[0]
-	} else if len(devices) == 1 {
-		serial = devices[0]
-	} else {
-		for index, device := range devices {
-			fmt.Printf("%d. %s\n", index+1, device)
-		}
-		fmt.Print("Dispositivo: ")
-		line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
-		n, err := strconv.Atoi(strings.TrimSpace(line))
-		if err != nil || n < 1 || n > len(devices) {
-			return errors.New("Dispositivo inválido.")
-		}
-		serial = devices[n-1]
-	}
-	return run(".", adb, "-s", serial, "install", "-r", apk)
-}
-
 func dev(demo bool) error {
 	if err := dependencies(); err != nil {
 		return err
@@ -338,14 +243,10 @@ func main() {
 				err = run(".", script("npm"), "test")
 			}
 		}
-	case len(args) == 2 && args[0] == "android" && args[1] == "apk":
-		err = android(false)
-	case len(args) == 2 && args[0] == "android" && args[1] == "aab":
-		err = android(true)
-	case len(args) >= 2 && args[0] == "android" && args[1] == "install":
-		err = install(args[2:])
+	case len(args) >= 1 && args[0] == "android":
+		err = androidCommand(args[1:])
 	default:
-		err = errors.New("Uso: prumo doctor | dev [--demo] | test | android apk | android aab | android install [serial]")
+		err = errors.New("Uso: prumo doctor | dev [--demo] | test | android")
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

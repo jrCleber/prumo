@@ -23,9 +23,17 @@ export default defineConfig(({ mode }) => {
     define: {
       __PRUMO_DEV_DEMO__: JSON.stringify(mode==='development' && process.env.PRUMO_DEV_DEMO==='true')
     },
-    server: process.env.PRUMO_DEV_TARGET ? {
-      proxy: { '/__prumo': { target: process.env.PRUMO_DEV_TARGET, changeOrigin: true } }
-    } : undefined,
+    server: {
+      fs: {
+        deny: [
+          '.env', '.env.*', '*.{crt,pem,key,jks,keystore,p12}', '**/.git/**',
+          '**/*-firebase-adminsdk-*.json', '**/config/ai.local.json', '**/.tools/**'
+        ]
+      },
+      proxy: process.env.PRUMO_DEV_TARGET ? {
+        '/__prumo': { target: process.env.PRUMO_DEV_TARGET, changeOrigin: true }
+      } : undefined
+    },
     build: { outDir: 'dist/web' }
   }
 })

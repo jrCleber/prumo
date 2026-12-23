@@ -37,7 +37,7 @@ func migrate(db *sql.DB) error {
 		return fmt.Errorf("Esta base foi criada em uma versão mais recente do Prumo")
 	}
 	for index := version; index < len(migrations); index++ {
-		if _, err = tx.Exec(migrations[index]); err != nil {
+		if err = migrations[index](tx); err != nil {
 			return err
 		}
 		if _, err = tx.Exec(fmt.Sprintf("PRAGMA user_version=%d", index+1)); err != nil {
@@ -47,7 +47,10 @@ func migrate(db *sql.DB) error {
 	return tx.Commit()
 }
 
-var migrations = []string{`
+var migrations = []func(*sql.Tx) error{createSchema, addDefaultCategories}
+
+func createSchema(tx *sql.Tx) error {
+	_, err := tx.Exec(`
 CREATE TABLE accounts(id TEXT PRIMARY KEY,name TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('wallet','checking','savings')), initial INTEGER NOT NULL, archived INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE categories(id TEXT PRIMARY KEY,name TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('expense','income')),color TEXT NOT NULL,icon TEXT NOT NULL,position INTEGER NOT NULL,archived INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE entries(
@@ -77,5 +80,6 @@ INSERT INTO categories(id,name,kind,color,icon,position) VALUES
  ('education','Educação','expense','#DEE0FC','livro',5),('leisure','Lazer','expense','#F6DEEF','lazer',6),
  ('subscriptions','Assinaturas','expense','#D9ECE7','extrato',7),('donations','Doações','expense','#C9F1DA','doacao',8),
  ('taxes','Impostos','expense','#D9E1E8','orcamento',9),('other-expense','Outras despesas','expense','#F9E8BD','despesa',10);
-`,
+`)
+	return err
 }

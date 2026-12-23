@@ -1,20 +1,21 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import {ArrowLeft,Check,ChevronLeft,ChevronRight,HeartHandshake,BookOpen,Gamepad2,Search,X} from 'lucide-react'
+import {ArrowLeft,Check,ChevronLeft,ChevronRight,BookOpen,Search,X} from 'lucide-react'
 import {useEffect,useRef,useState} from 'react'
 import type {ButtonHTMLAttributes,InputHTMLAttributes,ReactNode,Ref} from 'react'
-import {bounds,dateLabel,monthLabel,moveDay,moveMonth} from './model'
+import {bounds,dateLabel,foldSearch,monthLabel,moveDay,moveMonth} from './model'
+import {categoryIconComponents} from './category-icons'
+import {categoryIconInk} from './category-color'
 import s from './ui.module.css'
 
 const icons=import.meta.glob('../icones/*.svg',{eager:true,query:'?raw',import:'default'}) as Record<string,string>
-const otherIcons={livro:BookOpen,lazer:Gamepad2,doacao:HeartHandshake}
 export function Icon({name,size=22}:{name:string,size?:number}){
   const url=icons['../icones/'+name+'.svg']
   if(url)return <span aria-hidden="true" className={s.svg} style={{width:size,height:size}} dangerouslySetInnerHTML={{__html:url}}/>
-  const Other=otherIcons[name as keyof typeof otherIcons] ?? BookOpen
+  const Other=categoryIconComponents.get(name) ?? BookOpen
   return <Other aria-hidden size={size} strokeWidth={1.75}/>
 }
 export function CategoryIcon({color,icon}:{color:string,icon:string}){
-  return <span className={s.categoryIcon} style={{backgroundColor:color}}><Icon name={icon}/></span>
+  return <span className={s.categoryIcon} style={{backgroundColor:color,color:categoryIconInk(color)}}><Icon name={icon}/></span>
 }
 export function Button({className='',variant='primary',busy,children,disabled,...props}:ButtonHTMLAttributes<HTMLButtonElement>&{variant?:'primary'|'secondary'|'text'|'danger'|'icon',busy?:boolean}){
   return <button type="button" className={[s.button,s[variant],className].join(' ')} disabled={disabled||busy} aria-busy={busy || undefined} {...props}>
@@ -65,17 +66,18 @@ export function Picker({label,value,options,onChange,action,placeholder='Escolhe
   const [open,setOpen]=useState(false)
   const [search,setSearch]=useState('')
   const selected=options.find(option=>option.value===value)
-  const fold=(text:string)=>text.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase('pt-BR')
+  const matches=options.filter(option=>foldSearch(option.label).includes(foldSearch(search)))
   return <div className={s.field}><span>{label}</span><button type="button" className={s.pick} data-return-focus={open} onClick={()=>{setSearch('');setOpen(true)}}>
     {selected?.icon}{selected?.label||placeholder}<ChevronRight size={18}/>
   </button>{open&&<Sheet title={title??label} close={()=>setOpen(false)}>
     {options.length>6&&<Field label="Buscar" icon={<Search size={18}/>} value={search} onChange={e=>setSearch(e.target.value)}/>}
     <div className={s.optionList} role="group" aria-label={label}>
-      {options.filter(option=>fold(option.label).includes(fold(search))).map(option=><button type="button" key={option.value}
+      {matches.map(option=><button type="button" key={option.value}
         className={s.option} aria-pressed={option.value===value} onClick={()=>{onChange(option.value);setOpen(false)}}>
         {option.icon}<span>{option.label}{option.sub&&<small>{option.sub}</small>}</span>
         {option.value===value&&<Check size={20} aria-hidden/>}
       </button>)}
+      {matches.length===0&&<p className={s.noOptions}>Nenhuma opção encontrada.</p>}
       {action&&<Button variant="text" onClick={()=>{setOpen(false);action.run()}}>{action.label}</Button>}
     </div>
   </Sheet>}</div>

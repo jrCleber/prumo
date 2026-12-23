@@ -24,9 +24,19 @@ class PrumoPlugin : Plugin() {
         }
         worker.execute {
             try {
+                val auth = projectAuth(context)
+                val user = auth?.currentUser ?: run {
+                    call.reject("Entre na sua conta para acessar o orçamento.", "AUTH_REQUIRED")
+                    return@execute
+                }
                 val core = database ?: Mobile.open(context.filesDir.resolve("prumo.sqlite").absolutePath)
                     .also { database = it }
-                call.resolve(JSObject().put("json", operation(core, payload)))
+                val result = operation(core, payload)
+                if (auth.currentUser?.uid != user.uid) {
+                    call.reject("A sessão foi encerrada.", "AUTH_REQUIRED")
+                    return@execute
+                }
+                call.resolve(JSObject().put("json", result))
             } catch (error: Exception) {
                 val details = error.message.orEmpty()
                 val message = if (details.endsWith(".") && details.length < 160 && !details.contains('/')) {

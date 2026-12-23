@@ -1,0 +1,7 @@
+Validação no emulador Android 15 x86_64 com páginas de 16 KB.
+
+- Cadastro e login por e-mail confirmados no Firebase com conta de teste descartável.
+- O SDK recuperou a sessão após encerrar e reabrir o app.
+- A saída da conta preservou o acesso ao orçamento local. A conta de teste foi removida do Firebase.
+- O botão Google abriu o seletor nativo. O emulador não tinha uma conta Google cadastrada para concluir a autenticação.
+- O Vite respondeu HTTP 403 ao acesso direto ao arquivo da conta de serviço, que também está excluído do Git e do APK.

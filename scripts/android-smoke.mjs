@@ -111,7 +111,18 @@ async function theme(value){
 mkdirSync(output,{recursive:true})
 try{
   record('Dispositivo '+serial+' · '+shell('getprop','ro.product.cpu.abi')+' · PAGE_SIZE '+shell('getconf','PAGE_SIZE'))
-  await tap('Início')
+  for(let attempt=0;attempt<40;attempt++){
+    const visible=await text()
+    if(visible.includes('Saldo atual')||visible.includes('Entre na sua conta'))break
+    await delay(200)
+  }
+  if((await text()).includes('Entre na sua conta')){
+    const {PRUMO_SMOKE_EMAIL:email,PRUMO_SMOKE_PASSWORD:password}=process.env
+    assert.ok(email&&password,'Informe uma conta de teste em PRUMO_SMOKE_EMAIL e PRUMO_SMOKE_PASSWORD.')
+    await formValue('E-mail',email)
+    await formValue('Senha',password)
+    await tap('Entrar com e-mail')
+  }
   await waitText('Saldo atual')
   if((await text()).includes('Ajustar saldo inicial'))record('Primeira abertura com Carteira e saldo zero.')
   await theme('Claro')

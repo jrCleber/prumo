@@ -1,0 +1,10 @@
+Validação do Prumo 0.2.0 no Android 15 x86_64, páginas de 16 KB.
+APK anterior e novos APKs com pacote br.app.prumo e mesmo certificado de assinatura.
+Versão interna do APK anterior: 1. Versão interna dos dois APKs novos: 2.
+zipalign -c -P 16 -v 4: verificação bem-sucedida para o APK de release.
+Cabeçalho Novo lançamento abaixo da barra de status e botão Salvar lançamento acima do teclado numérico.
+APK debug instalado sobre a versão 1. O UID, a despesa anterior e sua categoria foram preservados; Telefone e Internet apareceram.
+A margem superior da tela inteira acompanha a área segura da WebView.
+Despesa de R$ 30,00 registrada pela interface na categoria Telefone e celular.
+Busca por “celular”, ícone Telefone e cor personalizada #123456 validados.
+APK de release assinado com a mesma chave instalado por cima. As despesas anterior e nova continuaram visíveis.

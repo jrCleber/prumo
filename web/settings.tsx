@@ -4,21 +4,25 @@ import {AISettings} from './assistant'
 import {core,errorText} from './core'
 import {device,isAndroid,lockEnabled,setLock,writeFile} from './device'
 import {brl,decimal,parseMoney} from './money'
-import {accountType} from './model'
+import {accountType,foldSearch} from './model'
+import {categoryPalette} from './category-color'
+import {CategoryColorPicker,CategoryIconPicker} from './category-style'
 import type {Account,Category} from './model'
 import {usePrumo} from './state'
+import {UpdateSettings} from './updates'
 import {Button,CategoryIcon,Field,PageTitle,Picker,Segments,Sheet,Toggle} from './ui'
 import s from './app.module.css'
 
-const colors=[['#FFDAC9','Pêssego'],['#E4D9F9','Lilás'],['#CEE6FB','Azul'],['#F8D4D8','Rosa'],['#C9F1DA','Menta'],['#F9E8BD','Areia'],['#D5EBE8','Jade claro']]
-const icons=[['alimentacao','Carrinho'],['mercado','Cesta'],['moradia','Casa'],['transporte','Ônibus'],['saude','Saúde'],['servicos','Computador'],['livro','Livro'],['lazer','Jogo'],['doacao','Doação'],['receita','Receita'],['despesa','Despesa'],['carteira','Carteira'],['orcamento','Orçamento'],['extrato','Extrato'],['transferencia','Transferência'],['analises','Análises']]
 export function CategoryForm({kind,category,close,saved}:{kind:Category['kind'],category?:Category,close:()=>void,saved?:(value:Category)=>void}){
   const p=usePrumo()
   const [id]=useState(()=>category?.id??crypto.randomUUID())
   const [name,setName]=useState(category?.name??'')
-  const [color,setColor]=useState(category?.color??colors[0][0])
+  const [color,setColor]=useState(category?.color??categoryPalette[0][0])
   const [icon,setIcon]=useState(category?.icon??(kind==='expense'?'despesa':'receita'))
-  const [position,setPosition]=useState(String(category?.position??p.summary!.categories.filter(c=>c.kind===kind).length+1))
+  const [position,setPosition]=useState(()=>{
+    const lastPosition=p.summary!.categories.reduce((last,item)=>item.kind===kind?Math.max(last,item.position):last,0)
+    return String(category?.position??Math.min(lastPosition+1,9999))
+  })
   const [archived,setArchived]=useState(category?.archived??false)
   const [reclass,setReclass]=useState(false)
   const [target,setTarget]=useState('')
@@ -39,8 +43,8 @@ export function CategoryForm({kind,category,close,saved}:{kind:Category['kind'],
     })
   }}>
     <Field label="Nome" maxLength={60} required value={name} onChange={e=>setName(e.target.value)}/>
-    <Picker label="Cor" value={color} onChange={setColor} options={colors.map(([value,label])=>({value,label,icon:<CategoryIcon color={value} icon={icon}/>}))}/>
-    <Picker label="Ícone" value={icon} onChange={setIcon} options={icons.map(([value,label])=>({value,label,icon:<CategoryIcon color={color} icon={value}/>}))}/>
+    <CategoryColorPicker value={color} icon={icon} onChange={setColor}/>
+    <CategoryIconPicker value={icon} color={color} onChange={setIcon}/>
     <Field label="Ordem" inputMode="numeric" value={position} onChange={e=>setPosition(e.target.value)}/>
     {category&&<Toggle label="Arquivar categoria" value={archived} onChange={setArchived}/>}
     {failure&&<p className={s.error} role="alert">{failure}</p>}
@@ -91,6 +95,7 @@ export function Settings(){
   const [account,setAccount]=useState<Account|true|null>(null)
   const [category,setCategory]=useState<Category|true|null>(null)
   const [kind,setKind]=useState<Category['kind']>('expense')
+  const [categorySearch,setCategorySearch]=useState('')
   const [locked,setLocked]=useState(lockEnabled)
   const [failure,setFailure]=useState('')
   const [busy,setBusy]=useState(false)
@@ -98,6 +103,7 @@ export function Settings(){
   const [restore,setRestore]=useState<{raw:string;preview:Awaited<ReturnType<typeof core.preview>>}|null>(null)
   useEffect(()=>{if(location.hash==='#contas')setPanel('accounts')},[location.hash])
   const q=p.summary!
+  const catalogCategories=q.categories.filter(c=>c.kind===kind&&foldSearch(c.name).includes(foldSearch(categorySearch)))
   const perform=async(action:()=>Promise<void>)=>{
     if(busy)return
     setBusy(true);setFailure('')
@@ -107,6 +113,7 @@ export function Settings(){
   const preview=async(text:string)=>setRestore({raw:text,preview:await core.preview(text)})
   return <div className={s.page}>
     <PageTitle back={()=>nav('/')}>Configurações</PageTitle>
+    <Button variant="secondary" onClick={()=>nav('/conta')}>Conta Prumo</Button>
     <section className={s.section}><h2>Aparência e privacidade</h2>
       <Picker label="Tema" value={p.theme} onChange={value=>p.setTheme(value as typeof p.theme)} options={[{value:'auto',label:'Automático'},{value:'light',label:'Claro'},{value:'dark',label:'Escuro'}]}/>
       <Toggle label="Ocultar valores" value={p.hidden} onChange={p.setHidden}/>
@@ -116,13 +123,14 @@ export function Settings(){
     </section>
     <section className={s.section}><h2>Organização</h2>
       <Button variant="secondary" onClick={()=>setPanel('accounts')}>Contas e saldo inicial</Button>
-      <Button variant="secondary" onClick={()=>setPanel('categories')}>Categorias</Button>
+      <Button variant="secondary" onClick={()=>{setCategorySearch('');setPanel('categories')}}>Categorias</Button>
     </section>
     <section className={s.section}><h2>Assistente e dados locais</h2>
       <Button variant="secondary" onClick={()=>setPanel('ai')}>Preferências de IA</Button>
       <Button variant="secondary" onClick={()=>{setFailure('');setPanel('files')}}>Exportar e restaurar</Button>
       <p className={s.muted}>O histórico fica no dispositivo. Faça um backup antes de desinstalar o Prumo.</p>
     </section>
+    <UpdateSettings/>
     {panel==='accounts'&&<Sheet title="Contas" close={()=>setPanel(null)}><div className={s.form}>
       <div className={s.rows}>{q.accounts.map(a=><button type="button" key={a.id} className={s.row} onClick={()=>setAccount(a)}>
         <CategoryIcon color="#D5EBE8" icon="carteira"/><span>{a.name}<small className={s.meta}>{accountType[a.kind]}{a.archived?' · arquivada':''}</small></span><span>{brl(a.balance,p.hidden)}</span>
@@ -130,8 +138,10 @@ export function Settings(){
       <Button onClick={()=>setAccount(true)}>Adicionar conta</Button>
     </div>{account&&<AccountForm account={account===true?undefined:account} close={()=>setAccount(null)}/>}</Sheet>}
     {panel==='categories'&&<Sheet title="Categorias" close={()=>setPanel(null)}><div className={s.form}>
-      <Segments label="Tipo de categoria" value={kind} onChange={setKind} options={[{value:'expense',label:'Despesas'},{value:'income',label:'Receitas'}]}/>
-      <div className={s.rows}>{q.categories.filter(c=>c.kind===kind).map(c=><button type="button" key={c.id} className={s.row} onClick={()=>setCategory(c)}>
+      <Segments label="Tipo de categoria" value={kind} onChange={value=>{setKind(value);setCategorySearch('')}} options={[{value:'expense',label:'Despesas'},{value:'income',label:'Receitas'}]}/>
+      <Field label="Buscar categoria" type="search" value={categorySearch} onChange={e=>setCategorySearch(e.target.value)}/>
+      {catalogCategories.length===0&&<p className={s.muted}>Nenhuma categoria encontrada.</p>}
+      <div className={s.rows}>{catalogCategories.map(c=><button type="button" key={c.id} className={s.row} onClick={()=>setCategory(c)}>
         <CategoryIcon color={c.color} icon={c.icon}/><span>{c.name}</span>{c.archived?<small className={s.meta}>Arquivada</small>:<span/>}
       </button>)}</div>
       <Button onClick={()=>setCategory(true)}>Criar categoria</Button>

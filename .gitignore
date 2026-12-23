@@ -16,4 +16,9 @@ android/capacitor-cordova-android-plugins/
 *.sqlite-*
 *.jks
 *.keystore
+*.p12
 config/ai.local.json
+
+# Configuração local do Firebase e chaves administrativas
+*-firebase-adminsdk-*.json
+/android/app/google-services.json

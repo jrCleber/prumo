@@ -30,12 +30,12 @@
 .option small { display:block; color:var(--muted) }
 .option svg { color:inherit }
 .overlay { position:fixed; inset:0; z-index:20; background:#06191882; animation:fade 170ms ease both }
-.sheet,.full { position:fixed; z-index:21; left:50%; translate:-50% 0; bottom:0; width:min(100%,640px); display:flex; flex-direction:column; max-height:min(88dvh,var(--visual-height,100dvh)); background:var(--surface); border-radius:26px 26px 0 0; padding-bottom:env(safe-area-inset-bottom); animation:rise 190ms ease both }
-.full { height:var(--visual-height,100dvh); max-height:var(--visual-height,100dvh); border-radius:0; background:var(--bg) }
-.sheetHeader { display:flex; align-items:center; justify-content:space-between; padding:4px 14px 4px 20px; gap:8px }
+.sheet,.full { position:fixed; z-index:21; left:50%; translate:-50% 0; bottom:0; width:min(100%,640px); display:flex; flex-direction:column; max-height:min(88dvh,calc(var(--visual-height,100dvh) - var(--prumo-safe-top))); background:var(--surface); border-radius:26px 26px 0 0; padding-bottom:var(--prumo-safe-bottom); animation:rise 190ms ease both }
+.full { height:var(--visual-height,100dvh); max-height:var(--visual-height,100dvh); border-radius:0; background:var(--bg); padding-top:var(--prumo-safe-top) }
+.sheetHeader { display:flex; align-items:center; justify-content:space-between; padding:4px calc(14px + var(--prumo-safe-right)) 4px calc(20px + var(--prumo-safe-left)); gap:8px }
 .sheetHeader h2 { margin:0; font-size:1.25rem }
 .sheetDescription { color:var(--muted); padding:0 20px 8px }
-.sheetBody { overflow:auto; overscroll-behavior:contain; padding:8px 20px 20px; min-height:0; flex:1 }
+.sheetBody { overflow:auto; overscroll-behavior:contain; padding:8px calc(20px + var(--prumo-safe-right)) 20px calc(20px + var(--prumo-safe-left)); min-height:0; flex:1 }
 .handle { width:44px; height:5px; border-radius:99px; background:var(--line); margin:8px auto 4px }
 @keyframes fade { from {opacity:0} to {opacity:1} }
 @keyframes rise { from {transform:translateY(20px);opacity:.5} to {transform:translateY(0);opacity:1} }
@@ -60,4 +60,6 @@
 .pageTitle { display:flex; gap:4px; align-items:center; min-height:51px }
 
 
-.sheetFooter { padding:8px 20px 10px; border-top:1px solid var(--line); background:var(--bg); flex:none; display:grid; gap:4px }
+.sheetFooter { padding:8px calc(20px + var(--prumo-safe-right)) 10px calc(20px + var(--prumo-safe-left)); border-top:1px solid var(--line); background:var(--bg); flex:none; display:grid; gap:4px }
+
+.noOptions { padding-block:10px; color:var(--muted) }

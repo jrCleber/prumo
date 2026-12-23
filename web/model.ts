@@ -64,3 +64,5 @@ export function moveMonth(month:string,offset:number){
 }
 export function bounds(month:string){return {from:month+'-01',to:moveDay(moveMonth(month,1)+'-01',-1)}}
 export const referenceDate = (row:Entry) => row.settled || row.due
+
+export const foldSearch = (text:string) => text.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase('pt-BR').trim()

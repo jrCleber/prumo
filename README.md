@@ -1,23 +1,86 @@
 # Prumo
 
-Aplicativo Android de orçamento pessoal em pt-BR. A primeira abertura oferece a conta Carteira com saldo zero. O registro de movimentações e as consultas funcionam offline.
+Aplicativo Android de orçamento pessoal em pt-BR. A primeira abertura pede login e, após autenticar, oferece a conta Carteira com saldo zero em uma instalação nova. O registro de movimentações e as consultas funcionam offline com uma sessão salva.
 
 ## Compilar e instalar
 
-A partir da raiz do projeto, em Windows ou Linux:
+### Gerar sua própria versão
+
+Você pode compilar e distribuir sua versão do Prumo com uma chave sua, sem pedir a chave do mantenedor. Para preparar uma cópia independente do projeto:
+
+1. Instale as [ferramentas de build](#ferramentas-de-build).
+2. Em `prumo.config.json`, escolha o `name` que aparece no Android e um `applicationId` próprio, como `br.com.suaempresa.prumo`. Um ID diferente permite instalar as duas versões no mesmo aparelho.
+3. No seu projeto Firebase, registre o app Android com esse mesmo `applicationId`, habilite **E-mail/senha** e **Google** em **Authentication** e salve o `google-services.json` em `android/app/`. Para o login com Google, cadastre também os certificados que assinam os APKs instalados. Siga o [guia de configuração do Firebase](docs/firebase-auth.md).
+4. Na raiz do projeto, rode `go run ./cmd/prumo doctor` para conferir a configuração e `go run ./cmd/prumo test` para rodar os testes.
+
+### Build de teste
+
+Para gerar um APK de teste, pode rodar direto. O Gradle usa a chave de depuração local.
 
 ~~~sh
-go run ./cmd/prumo doctor
-go run ./cmd/prumo test
-go run ./cmd/prumo android apk
-go run ./cmd/prumo android install
-go run ./cmd/prumo android aab
+go run ./cmd/prumo android debug
 ~~~
 
-Use `go run ./cmd/prumo android install SERIAL` para selecionar um dispositivo diretamente. Com mais de um dispositivo disponível, a CLI também oferece uma seleção interativa.
+### Build de produção
 
-- APK de depuração em `dist/android/prumo-debug.apk`. O Gradle usa a assinatura local de depuração.
-- Bundle de release em `dist/android/prumo-release.aab`. Para assinar, forneça `PRUMO_KEYSTORE` com o caminho absoluto do keystore, `PRUMO_STORE_PASSWORD`, `PRUMO_KEY_ALIAS` e `PRUMO_KEY_PASSWORD` ao processo de build. Um bundle gerado sem essas quatro variáveis sai sem assinatura.
+Na raiz do projeto, rode o comando abaixo em um terminal interativo no Windows ou Linux.
+
+~~~sh
+go run ./cmd/prumo android production --guided
+~~~
+
+- **Primeira distribuição.** Responda `s` para criar sua chave e escolha e confirme uma senha. A senha fica oculta enquanto você digita. O comando cria o arquivo `.p12` fora do repositório, assina o APK e o AAB e mostra onde salvou cada arquivo.
+- **Próximas versões.** Rode o mesmo comando e informe a senha da chave existente. Guarde uma cópia privada da chave e da senha para atualizar o app. O caminho da chave aparece no terminal. Para `br.app.prumo` no Windows, é `%LOCALAPPDATA%\Prumo\signing\prumo-release.p12`.
+
+`go run ./cmd/prumo android production` também abre o modo guiado quando as quatro variáveis de assinatura estão vazias. Use `--guided` se ainda houver variáveis antigas no terminal e você quiser usar a chave gerenciada pelo Prumo.
+
+Se você já distribui o app com outra chave ou precisa compilar no CI, rode `go run ./cmd/prumo android production` com `PRUMO_KEYSTORE` (caminho absoluto do arquivo original), `PRUMO_KEY_ALIAS`, `PRUMO_STORE_PASSWORD` e `PRUMO_KEY_PASSWORD` no ambiente do processo. Mantenha a chave e as senhas fora do Git.
+
+Para distribuir na Play Store com o Play App Signing, assine o AAB com a sua chave de upload. O Google Play assina os APKs que entrega usando a chave de assinatura do app. [Assinatura de apps Android](https://developer.android.com/studio/publish/app-signing)
+
+### Onde encontrar os arquivos
+
+O build imprime no terminal os caminhos completos do APK e do AAB que salvou. O APK é o arquivo para instalar diretamente. Os nomes usam o `versionName` de `prumo.config.json`.
+
+| Canal | APK | AAB |
+| --- | --- | --- |
+| Depuração | `dist/android/debug/prumo-0.3.0.apk` | `dist/android/debug/prumo-0.3.0.aab` |
+| Produção | `dist/android/production/prumo-0.3.0.apk` | `dist/android/production/prumo-0.3.0.aab` |
+
+Para instalar via ADB, use `go run ./cmd/prumo android install [SERIAL]` para debug ou `go run ./cmd/prumo android install-release [SERIAL]` para produção. Sem serial, a CLI permite escolher quando há mais de um dispositivo conectado.
+
+### Atualizar sem perder os dados
+
+Mantenha o mesmo ID do app e a mesma chave do APK instalado. Aumente o `versionCode` a cada versão distribuída. Esse código fica em `prumo.config.json` e também pode ser sobrescrito por `PRUMO_ANDROID_VERSION_CODE`. Use um novo `versionName` para manter os arquivos da versão anterior na pasta de distribuição.
+
+Para atualizar o Prumo oficial já instalado, use uma atualização publicada pelo mantenedor no canal original de instalação. O responsável por esse canal assina a atualização com a chave correspondente. [Como o Android verifica atualizações](https://developer.android.com/google/play/app-updates)
+
+Se a instalação anterior usou a chave de depuração desta máquina:
+
+~~~sh
+go run ./cmd/prumo android production --debug-key
+go run ./cmd/prumo android install-release --debug-key
+~~~
+
+Esse build gera o APK e o AAB de teste em `dist/android/release-debug-key/`. O APK é compatível com instalações assinadas pela mesma chave de debug. A instalação usa `adb install -r` para preservar os dados. Se o Android recusar a assinatura, preserve a instalação atual e confira a chave de origem. Uma instalação da Play Store usa a chave de assinatura gerenciada pelo Google Play quando o Play App Signing está ativo.
+
+Os comandos individuais `apk`, `apk-release`, `apks` e `aab` continuam disponíveis. O comando `aab` sem chave de release gera o bundle em `dist/android/unsigned/`.
+
+### Publicar uma versão no GitHub
+
+1. Aumente o `versionCode` e atualize o `versionName` no [prumo.config.json](prumo.config.json). Registre as mudanças no topo do [CHANGELOG.md](CHANGELOG.md), com cabeçalho `## [X.Y.Z] - AAAA-MM-DD`, seções `### Adicionado`, `### Aprimorado`, `### Corrigido` ou `### Removido` conforme o caso e itens iniciados por `- `. A página de instalação consulta esse arquivo na branch `main`.
+2. Rode `go run ./cmd/prumo android production --guided` com a chave que assina a distribuição. O build gera o APK e `prumo-release.json` em `dist/android/production/`. O manifesto é extraído do APK assinado e acompanha exatamente esse arquivo.
+3. Faça commit e push. Crie uma **GitHub Release pública e estável** na tag `vX.Y.Z` do commit, anexe o APK versionado e o `prumo-release.json` do mesmo build e publique como a release mais recente. O AAB é o arquivo de distribuição pelo Play Console.
+
+O APK verifica a release ao abrir o app ou retomá-lo e quando a pessoa toca em **Configurações → Versão do app → Buscar atualizações**. Uma atualização compatível aparece na tela inicial. Para receber também um aviso na barra do Android, ative **Notificações de novas versões** e permita as notificações. O Android agenda a verificação em segundo plano a cada seis horas com rede disponível e pode adiá-la conforme as condições do aparelho. O botão de atualização abre o APK no navegador e a pessoa confirma a instalação pelo Android. [Tarefas agendadas do Android](https://developer.android.com/reference/android/app/job/JobInfo.Builder#setPeriodic(long)) · [Publicar releases no GitHub](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
+
+O aviso está disponível a partir do APK 0.3.0. Quem está em uma versão anterior precisa instalar essa atualização manualmente. A configuração `releaseRepository` aponta o APK para o repositório GitHub da distribuição. Em um fork, use o repositório próprio ou deixe o campo vazio para desativar a consulta. O AAB para a Google Play abre a página do app na loja para atualizações. [Política de atualizações da Google Play](https://support.google.com/googleplay/android-developer/answer/16559646)
+
+### Servir o APK no site
+
+Se o site usa Nginx em Docker com a raiz padrão, copie apenas o APK que deseja distribuir para `/srv/prumo/apks/prumo.apk` no host. Nesse cenário, adicione ao serviço web o volume de leitura `/srv/prumo/apks:/usr/share/nginx/html/apk:ro`. O arquivo fica disponível em `/apk/prumo.apk`. Se o container usa outra raiz web, monte o volume em um subdiretório dessa raiz. Use o APK assinado com a chave escolhida para aquele canal de distribuição.
+
+### Ferramentas de build
 
 | Ferramenta | Versão usada no build |
 | --- | --- |
@@ -44,6 +107,10 @@ go run ./cmd/prumo dev --demo
 O modo dev abre o Vite e usa o mesmo núcleo Go com uma base de desenvolvimento em `.tools/prumo-dev.sqlite`. O servidor local de desenvolvimento escuta somente em loopback. O modo de demonstração tem dados fictícios identificados na interface e usa uma base temporária. O adaptador de desenvolvimento e o catálogo de componentes ficam fora do APK. A marca e o ID do aplicativo ficam em `prumo.config.json`. Os SVGs editáveis estão em `marca/` e `icones/`.
 
 O APK inclui a WebView com os assets locais. O plugin Kotlin usa um executor para acionar a fachada Go pelo AAR. O banco SQLite fica no diretório privado do app. O driver compila o SQLite com CGO para Android e usa migrações, chaves estrangeiras e transações. Cada transferência referencia origem e destino no mesmo registro atômico. Os saldos individuais usam as duas pontas, enquanto o consolidado e as análises excluem as transferências. Centavos trafegam como strings decimais.
+
+## Conta Prumo no Android
+
+Entre com e-mail ou Google na primeira tela. Uma sessão salva permite reabrir o app sem internet. O menu **Conta Prumo** mostra a conta atual e permite sair. Os lançamentos ficam no SQLite local. Consulte [Login com Firebase](docs/firebase-auth.md) para configurar outro ambiente de build.
 
 ## Assistente opcional
 
@@ -81,7 +148,7 @@ Documentação consultada para os adaptadores. [OpenAI Chat Completions](https:/
 node scripts/android-smoke.mjs SERIAL docs/evidencias
 ~~~
 
-O roteiro usa ADB e o protocolo de depuração da WebView do APK debug. Caso o ADB esteja fora do PATH, aponte `PRUMO_ADB` para ele. Use um emulador de teste com uma base independente. O roteiro gera lançamentos de validação e desliga a rede do emulador durante a prova de persistência.
+O roteiro usa ADB e o protocolo de depuração da WebView do APK debug. Se o emulador estiver sem sessão, forneça uma conta de teste existente em `PRUMO_SMOKE_EMAIL` e `PRUMO_SMOKE_PASSWORD` no ambiente do processo. Caso o ADB esteja fora do PATH, aponte `PRUMO_ADB` para ele. Use um emulador de teste com uma base independente. O roteiro gera lançamentos de validação e desliga a rede do emulador durante a prova de persistência.
 
 Compatibilidade de páginas verificável com `zipalign -c -P 16 -v 4` e `llvm-objdump -p` para cada `libgojni.so`. O procedimento segue a documentação do Android. [Compatibilidade com páginas de 16 KB](https://developer.android.com/guide/practices/page-sizes).
 

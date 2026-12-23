@@ -1,10 +1,26 @@
 apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
+}
+
 def identity = new groovy.json.JsonSlurper().parse(rootProject.file('../prumo.config.json'))
+def releaseRepository = identity.releaseRepository ?: ''
+if (releaseRepository && !(releaseRepository ==~ /[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+/)) {
+    throw new GradleException('Informe releaseRepository no formato dono/repositório em prumo.config.json.')
+}
 def signingVars = ['PRUMO_KEYSTORE', 'PRUMO_STORE_PASSWORD', 'PRUMO_KEY_ALIAS', 'PRUMO_KEY_PASSWORD']
 def signingValues = signingVars.collectEntries { [(it): System.getenv(it)] }
 def signedRelease = signingValues.values().every { it }
+def useDebugKey = providers.gradleProperty('prumoUseDebugKey').orNull == 'true'
+if (useDebugKey && signingValues.values().any { it }) {
+    throw new GradleException('Para assinar com a chave debug, deixe as variáveis de release vazias.')
+}
+def releaseCode = (System.getenv('PRUMO_ANDROID_VERSION_CODE') ?: identity.versionCode.toString()).toInteger()
+if (releaseCode < 1 || releaseCode > 2100000000) {
+    throw new GradleException('PRUMO_ANDROID_VERSION_CODE deve estar entre 1 e 2100000000.')
+}
 if (!signedRelease && signingValues.values().any { it }) {
     throw new GradleException('Configure as quatro variáveis PRUMO_ de assinatura ou deixe todas vazias.')
 }
@@ -19,10 +35,24 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
-        versionCode 1
-        versionName '0.1.0'
+        versionCode releaseCode
+        versionName identity.versionName
         resValue 'string', 'prumo_name', identity.name
         manifestPlaceholders = [customScheme: identity.applicationId]
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+    flavorDimensions 'distribution'
+    productFlavors {
+        direct {
+            dimension 'distribution'
+            buildConfigField 'String', 'RELEASE_REPOSITORY', '"' + releaseRepository + '"'
+        }
+        play {
+            dimension 'distribution'
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_21
@@ -43,7 +73,8 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            if (signedRelease) signingConfig signingConfigs.release
+            if (useDebugKey) signingConfig signingConfigs.debug
+            else if (signedRelease) signingConfig signingConfigs.release
         }
     }
 }
@@ -58,6 +89,10 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation 'androidx.biometric:biometric:1.1.0'
+    implementation 'com.google.firebase:firebase-auth:24.2.0'
+    implementation 'androidx.credentials:credentials:1.5.0'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
     implementation project(':capacitor-android')
     implementation project(':capacitor-cordova-android-plugins')
     testImplementation "junit:junit:$junitVersion"

@@ -27,7 +27,23 @@ export const usePrumo=()=>{
   return state
 }
 function stored<T extends string>(key:string,fallback:T):T{return (localStorage.getItem('prumo.'+key) as T|null)??fallback}
-export function Provider({children}:{children:ReactNode}){
+export function useAppearance(){
+  const [theme,changeTheme]=useState<Theme>(()=>stored<Theme>('theme','auto'))
+  useEffect(()=>{
+    const system=matchMedia('(prefers-color-scheme:dark)')
+    const update=()=>{const active=theme==='auto'?(system.matches?'dark':'light'):theme
+      document.documentElement.dataset.theme=active
+      if(Capacitor.isNativePlatform())void device.appearance({dark:active==='dark'}).catch(()=>undefined)}
+    update();system.addEventListener('change',update)
+    return ()=>system.removeEventListener('change',update)
+  },[theme])
+  return {
+    theme,
+    setTheme:(value:Theme)=>{localStorage.setItem('prumo.theme',value);changeTheme(value)}
+  }
+}
+export function Provider({children,appearance}:{children:ReactNode,appearance:ReturnType<typeof useAppearance>}){
+  const {theme,setTheme}=appearance
   const [timeZone,changeTimeZone]=useState(()=>stored('zone',Intl.DateTimeFormat().resolvedOptions().timeZone))
   const [today,setToday]=useState(()=>civilToday(timeZone))
   const [month,setMonth]=useState(today.slice(0,7))
@@ -36,7 +52,6 @@ export function Provider({children}:{children:ReactNode}){
   const [failure,setFailure]=useState('')
   const [notice,toast]=useState<Toast|null>(null)
   const [hidden,changeHidden]=useState(()=>stored('hidden','false' as string)==='true')
-  const [theme,changeTheme]=useState<Theme>(()=>stored<Theme>('theme','auto'))
   const [edit,setEdit]=useState<EditOptions|null>(null)
   const [detail,setDetail]=useState<Entry|null>(null)
   const [filter,setFilter]=useState<Filter>({})
@@ -59,14 +74,6 @@ export function Provider({children}:{children:ReactNode}){
     return ()=>{active=false}
   },[today,month,revision])
   useEffect(()=>{
-    const system=matchMedia('(prefers-color-scheme:dark)')
-    const update=()=>{const active=theme==='auto'?(system.matches?'dark':'light'):theme
-      document.documentElement.dataset.theme=active
-      if(Capacitor.isNativePlatform())void device.appearance({dark:active==='dark'}).catch(()=>undefined)}
-    update();system.addEventListener('change',update)
-    return ()=>system.removeEventListener('change',update)
-  },[theme])
-  useEffect(()=>{
     if(!notice)return
     const timer=window.setTimeout(()=>toast(null),notice.undo?10000:4200)
     return ()=>clearTimeout(timer)
@@ -74,7 +81,7 @@ export function Provider({children}:{children:ReactNode}){
   const value:State={today,month,setMonth,timeZone,summary,failure,refresh,revision,hidden,theme,toast,notice,clearToast:()=>toast(null),edit,setEdit,detail,setDetail,filter,setFilter,
     setTimeZone:value=>{localStorage.setItem('prumo.zone',value);changeTimeZone(value)},
     setHidden:value=>{localStorage.setItem('prumo.hidden',String(value));changeHidden(value)},
-    setTheme:value=>{localStorage.setItem('prumo.theme',value);changeTheme(value)},
+    setTheme,
     cat:id=>summary?.categories.find(category=>category.id===id)
   }
   return <Context.Provider value={value}>{children}</Context.Provider>

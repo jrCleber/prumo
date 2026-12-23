@@ -1,0 +1,7 @@
+Primeira abertura e tentativa de abrir /orcamento diretamente exibiram login. O plugin financeiro recusou leitura sem sessão.
+Cadastro real por e-mail liberou o orçamento e os lançamentos da versão anterior.
+Sessão existente e histórico foram recuperados sem rede após encerrar o app.
+Ao sair, o app voltou para o login, bloqueou o plugin financeiro e permaneceu bloqueado ao reabrir.
+Novo login com a mesma conta liberou o orçamento. O app ficou desconectado ao final do teste.
+O botão Google abriu o seletor nativo. O cancelamento manteve o orçamento bloqueado. Não havia conta Google no emulador para concluir a autenticação.
+O APK de release 0.2.1 abriu no login após atualização por cima no segundo emulador.

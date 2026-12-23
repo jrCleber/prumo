@@ -7,6 +7,10 @@
   --bg:#f6f8f5; --surface:#fff; --ink:#102a2a; --muted:#506765; --accent:#006b57;
   --on-accent:#fff; --danger:#b23e36; --line:#d7e2de; --soft:#edf3ef; --selected:#daf3e5;
   --petrol:#092f30; --mint:#76e8bf; --peach:#ffb8a1; --lilac:#a587d6; --blue:#6596dd;
+  --prumo-safe-top:max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --prumo-safe-bottom:max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --prumo-safe-left:max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+  --prumo-safe-right:max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
   color-scheme:light;
 }
 :root[data-theme=dark] {
