@@ -4,6 +4,28 @@
 
 Aplicativo Android de orçamento pessoal em pt-BR. A primeira abertura pede login e, após autenticar, oferece a conta Carteira com saldo zero em uma instalação nova. O registro de movimentações e as consultas funcionam offline com uma sessão salva.
 
+## O Prumo por dentro
+
+As telas abaixo usam dados fictícios da demonstração. Clique nas imagens para ampliar.
+
+### Saldo e orçamento mensal
+
+Veja na tela inicial quanto entrou e saiu no mês e quanto sobra do orçamento. Na tela de orçamento, acompanhe o teto mensal e os limites de categorias como alimentação, moradia e transporte.
+
+<p align="center">
+  <a href="docs/imagens/tela-inicial.webp"><img src="docs/imagens/tela-inicial.webp" width="288" alt="Tela inicial com saldo, receitas, despesas e lançamentos recentes"></a>
+  <a href="docs/imagens/orcamento-mensal.webp"><img src="docs/imagens/orcamento-mensal.webp" width="288" alt="Orçamento mensal com teto, valor restante e limites por categoria"></a>
+</p>
+
+### Gráficos de receitas e despesas
+
+Compare receitas e despesas ao longo dos meses. Na distribuição por categoria, veja quanto gastou em reais e qual porcentagem cada categoria representa no total.
+
+<p align="center">
+  <a href="docs/imagens/receitas-e-despesas.webp"><img src="docs/imagens/receitas-e-despesas.webp" width="288" alt="Gráfico de barras com receitas e despesas de três meses"></a>
+  <a href="docs/imagens/gastos-por-categoria.webp"><img src="docs/imagens/gastos-por-categoria.webp" width="288" alt="Gráfico de rosca seguido dos valores em reais e percentuais de cada categoria"></a>
+</p>
+
 ## Compilar e instalar
 
 ### Gerar sua própria versão
