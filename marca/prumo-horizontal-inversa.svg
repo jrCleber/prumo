@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 128" color="#F6F8F5" role="img" aria-label="Prumo">
+<defs>
+  <linearGradient id="topo" x1="0" y1="0" x2="0.85" y2="1">
+    <stop stop-color="#B1FFCF"/><stop offset="1" stop-color="#76E8BF"/>
+  </linearGradient>
+  <linearGradient id="curva" x1="0" y1="1" x2="1" y2="0">
+    <stop stop-color="#A3FBD0"/><stop offset="1" stop-color="#0DBB81"/>
+  </linearGradient>
+  <linearGradient id="base" x1="0" y1="0" x2="0.4" y2="1">
+    <stop stop-color="#00875C"/><stop offset="1" stop-color="#10BD83"/>
+  </linearGradient>
+</defs><path fill="url(#curva)" d="M35 66L75 59Q79 58 79 53V32L106 41V57Q106 76 83 82L35 89Z"/>
+<path fill="url(#base)" d="M14 124V44Q14 34 41 33V101Q41 105 37 108Z"/>
+<path fill="url(#topo)" d="M14 54V24Q14 10 28 9L75 5Q87 4 95 11L100 15Q106 20 106 31V54Q106 47 92 42Q84 39 74 40L31 45Q19 46 14 54Z"/><g fill="currentColor" fill-rule="evenodd" transform="translate(124 34)">
+  <path d="M0 62V0H26C57 0 57 42 26 42H15V62ZM15 13V29H26C37 29 37 13 26 13Z"/>
+  <path d="M54 62V17H68V24Q72 15 84 16V30Q68 28 68 43V62Z"/>
+  <path d="M89 17H103V42C103 55 121 54 121 41V17H135V62H121V57C112 69 89 64 89 44Z"/>
+  <path d="M144 62V17H158V22C162 14 178 13 184 23C192 11 217 13 217 34V62H203V36C203 25 188 26 188 37V62H174V36C174 25 158 26 158 37V62Z"/>
+  <path d="M224 40A24 24 0 1 1 272 40A24 24 0 1 1 224 40ZM238 40A10 11 0 1 0 258 40A10 11 0 1 0 238 40Z"/>
+</g>
+</svg>

@@ -1,0 +1,2 @@
+prumo-debug.apk 8e49b7b61be69e775f9a4f900b43c92f28ec50734ef3fa1238536bdb1f5ef0f8
+prumo-release.aab c73b94457671dd58c60cd8fa7a9ae75b8733be29af82fbc48bc1deb9802b8ab3

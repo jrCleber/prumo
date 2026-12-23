@@ -1,0 +1,68 @@
+.shell { width:min(100%,640px); margin:auto; min-height:100dvh; padding:0 20px calc(92px + env(safe-area-inset-bottom)) }
+.header { display:flex; justify-content:space-between; align-items:center; min-height:69px; padding-top:env(safe-area-inset-top) }
+.brand { display:flex; align-items:center; gap:6px; color:var(--ink); text-decoration:none; font-weight:800; font-size:1.57rem; letter-spacing:-.06em }
+.brand img { width:35px; height:35px }
+.navigation { position:fixed; bottom:0; z-index:5; width:min(100%,640px); left:50%; translate:-50% 0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:center; gap:1px; background:var(--bg); border-top:1px solid var(--line); padding:5px 5px max(5px,env(safe-area-inset-bottom)); }
+.navLink { min-height:56px; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-decoration:none; font-size:.75rem; font-weight:700; color:var(--ink); overflow-wrap:anywhere; text-align:center }
+.navLink[aria-current=page] { color:var(--accent) }
+.add { margin:-17px auto 0; border:0; border-radius:50%; height:54px; width:54px; color:var(--on-accent); background:var(--accent); display:grid; place-items:center }
+.page,.form,.section { display:grid; gap:16px; align-content:start }
+.section { gap:10px }
+.form { gap:12px }
+.hero { position:relative; isolation:isolate; overflow:hidden; padding:18px 20px; background:var(--petrol); color:#f0f7f5; border-radius:23px; display:grid; gap:8px }
+.hero svg.heroArt { z-index:-1; pointer-events:none; position:absolute; top:0; right:0; width:45%; height:auto; color:#64cea577 }
+.heroHeader { display:flex; gap:2px; align-items:center }
+.heroHeader button { color:#f0f7f5 }
+.heroHeadline { font-size:clamp(1.55rem,8.8vw,2.35rem); font-weight:800; line-height:1.12; letter-spacing:-.055em; overflow-wrap:anywhere }
+.heroTotals { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:9px }
+.heroTotals>div+div { border-left:1px solid #83acaa70; padding-left:12px }
+.heroTotals small,.metric small { display:block; font-weight:750 }
+.heroTotals strong { font-size:1.05rem; overflow-wrap:anywhere }
+.heroTotals div:first-child small { color:var(--mint) }
+.heroTotals div:last-child small { color:var(--peach) }
+.monthNote { color:var(--muted); text-transform:capitalize; font-size:.875rem; font-weight:700 }
+.progress { height:16px; background:var(--line); border-radius:30px; overflow:hidden; display:flex }
+.progress>span { display:block; flex:none }
+.income { color:var(--accent) }
+.expense { color:var(--danger) }
+.muted,.meta { color:var(--muted) }
+.meta { font-size:.8125rem }
+.rows { display:grid }
+.row { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px; border:0; border-bottom:1px solid var(--line); width:100%; background:transparent; min-height:64px; text-align:left; padding:8px 0; font-weight:750 }
+.row>span:nth-child(2) { min-width:0; overflow-wrap:anywhere }
+.row>span:last-child { text-align:right; justify-self:end; max-width:44vw; overflow-wrap:anywhere }
+.row small { display:block; font-weight:600 }
+.row:last-child { border-bottom:0 }
+.rowText { display:block }
+.inline,.sectionHeader { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px }
+.status { min-height:48px; display:flex; align-items:center; padding:8px 12px; background:var(--soft); border-radius:14px; color:var(--muted) }
+.toast { position:fixed; z-index:50; bottom:calc(80px + env(safe-area-inset-bottom)); width:min(calc(100% - 36px),540px); left:50%; translate:-50% 0; display:flex; align-items:center; gap:8px; justify-content:space-between; background:var(--petrol); color:#fff; border-radius:14px; padding:6px 12px; box-shadow:0 4px 14px #00171630 }
+.toast button { color:var(--mint) }
+.error { color:var(--danger); font-weight:650; overflow-wrap:anywhere }
+.chips { display:flex; flex-wrap:wrap; gap:8px }
+.chip { display:flex; align-items:center; gap:7px; min-height:48px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:5px 8px; text-align:left; font-weight:700 }
+.chip[aria-pressed=true] { background:var(--selected); border-color:var(--accent) }
+.chip>span:first-child { width:28px; height:28px; border-radius:8px }
+.chip>span:first-child>span { width:18px!important; height:18px!important }
+.amount { font-size:clamp(1.65rem,7vw,2.25rem); letter-spacing:-.04em; font-weight:800!important }
+.details { background:var(--soft); border-radius:14px; padding:0 12px }
+.details>summary { min-height:48px; padding:12px 0; font-weight:750; cursor:pointer }
+.details>div { display:grid; gap:12px; padding-bottom:12px }
+.form textarea { resize:vertical; background:var(--soft); border:1px solid var(--line); border-radius:14px; width:100%; padding:12px; min-height:78px }
+.form label:has(textarea) { display:grid; gap:6px; font-weight:700 }
+.two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+.metric { margin:0; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px; display:grid; gap:3px; overflow-wrap:anywhere }
+.metric dd,.metric dt { margin:0 }
+.metric dt { font-size:.8125rem; color:var(--muted) }
+.metric dd { font-weight:800 }
+.tableWrap { overflow-x:auto; max-width:100% }
+.table { width:100%; border-collapse:collapse; font-size:.875rem }
+.table caption { text-align:left; font-weight:750; padding:6px 0 }
+.table th,.table td { text-align:left; padding:8px; border-bottom:1px solid var(--line); vertical-align:middle }
+.table button { text-align:left }
+.chart { min-height:220px; display:grid; position:relative; border:1px solid var(--line); border-radius:16px; background:var(--surface); padding:10px 5px }
+.donutLabel { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; font-weight:800; max-width:48%; margin:auto; text-align:center; overflow-wrap:anywhere }
+.chartLegend { display:flex; flex-wrap:wrap; padding:0 4px; gap:8px 14px; color:var(--muted); font-size:.8125rem }
+.inlineValue { color:var(--muted); font-size:.875rem }
+.dev { font-size:.8125rem; color:var(--muted); background:var(--selected); border-radius:10px; padding:6px 10px }
+@media(max-width:359px) { .shell { padding-inline:16px } .hero { padding-inline:15px } .heroTotals {gap:7px} .heroTotals>div+div {padding-left:8px} }

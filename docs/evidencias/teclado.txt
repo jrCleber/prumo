@@ -1,0 +1,5 @@
+Android x86_64, font_scale=1.25, IME aberto.
+  mInputShown=true
+Valor em reais [49,474][409,550]
+1234567,89 [181,569][994,776]
+Salvar lançamento [49,1479][1031,1611]

@@ -1,0 +1,5 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/prumo_petrol"/>
+    <foreground android:drawable="@drawable/prumo_foreground"/>
+    <monochrome android:drawable="@drawable/prumo_monochrome"/>
+</adaptive-icon>

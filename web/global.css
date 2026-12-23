@@ -1,0 +1,33 @@
+@import '@fontsource-variable/manrope';
+:root {
+  font-family: 'Manrope Variable', Manrope, sans-serif;
+  font-size: 100%;
+  font-variant-numeric: tabular-nums;
+  font-synthesis: none;
+  --bg:#f6f8f5; --surface:#fff; --ink:#102a2a; --muted:#506765; --accent:#006b57;
+  --on-accent:#fff; --danger:#b23e36; --line:#d7e2de; --soft:#edf3ef; --selected:#daf3e5;
+  --petrol:#092f30; --mint:#76e8bf; --peach:#ffb8a1; --lilac:#a587d6; --blue:#6596dd;
+  color-scheme:light;
+}
+:root[data-theme=dark] {
+  --bg:#0c1617; --surface:#142324; --ink:#f0f7f5; --muted:#a9c0bc; --accent:#76e8bf;
+  --on-accent:#092f30; --danger:#ffaba0; --line:#344c4a; --soft:#1c3030; --selected:#21463d;
+  color-scheme:dark;
+}
+*, *::before, *::after { box-sizing:border-box }
+body { margin:0; color:var(--ink); background:var(--bg); line-height:1.5 }
+button,input,textarea { font:inherit; color:inherit }
+button { cursor:pointer }
+button:disabled { cursor:default }
+button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+a { color:var(--accent) }
+h1,h2,h3,p { margin:0 }
+h1 { font-size:1.5rem; line-height:1.23; letter-spacing:-.04em }
+h2 { font-size:1.25rem; line-height:1.3; letter-spacing:-.035em }
+h3 { font-size:1rem }
+small { font-size:.8125rem }
+img,svg { display:block }
+button svg { flex:none }
+::selection { background:var(--selected) }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important } }

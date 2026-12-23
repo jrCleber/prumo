@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" color="#092F30" role="img" aria-label="Prumo">
+<defs>
+  <linearGradient id="topo" x1="0" y1="0" x2="0.85" y2="1">
+    <stop stop-color="#B1FFCF"/><stop offset="1" stop-color="#76E8BF"/>
+  </linearGradient>
+  <linearGradient id="curva" x1="0" y1="1" x2="1" y2="0">
+    <stop stop-color="#A3FBD0"/><stop offset="1" stop-color="#0DBB81"/>
+  </linearGradient>
+  <linearGradient id="base" x1="0" y1="0" x2="0.4" y2="1">
+    <stop stop-color="#00875C"/><stop offset="1" stop-color="#10BD83"/>
+  </linearGradient>
+</defs><path fill="url(#curva)" d="M35 66L75 59Q79 58 79 53V32L106 41V57Q106 76 83 82L35 89Z"/>
+<path fill="url(#base)" d="M14 124V44Q14 34 41 33V101Q41 105 37 108Z"/>
+<path fill="url(#topo)" d="M14 54V24Q14 10 28 9L75 5Q87 4 95 11L100 15Q106 20 106 31V54Q106 47 92 42Q84 39 74 40L31 45Q19 46 14 54Z"/>
+</svg>

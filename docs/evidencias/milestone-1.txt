@@ -1,0 +1,6 @@
+ABI: x86_64
+PAGE_SIZE: 4096
+PID antes: 4312
+PID depois: 4644
+Despesa gravada e recuperada após force-stop com Wi-Fi e dados desativados.
+WebView: 12-23 07:15:51.196  4644  4644 I Capacitor/Console: File:  - Line 323 - Msg: {"json":"{\"v\":1,\"data\":{\"rows\":[{\"id\":\"proof-expense\",\"kind\":\"expense\",\"amount\":\"8590\",\"account\":\"wallet\",\"category\":\"food\",\"description\":\"Mercado\",\"due\":\"2026-12-23\",\"settled\":\"2026-12-23\",\"method\":\"\",\"notes\":\"\",\"created\":\"2026-12-23T10:15:15.9072233Z\"}],\"income\":\"0\",\"expense\":\"8590\",\"pendingIncome\":\"0\",\"pendingExpense\":\"0\"}}"}

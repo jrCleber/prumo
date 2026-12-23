@@ -1,0 +1,15 @@
+<resources>
+    <color name="prumo_petrol">#092F30</color>
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">#006B57</item>
+        <item name="colorAccent">#006B57</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">#F6F8F5</item>
+    </style>
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/prumo_petrol</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/prumo_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme</item>
+    </style>
+</resources>

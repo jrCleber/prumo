@@ -1,0 +1,6 @@
+Dispositivo emulator-5556 · x86_64 · PAGE_SIZE 16384
+Despesa de R$ 85,90 encontrada após o teste de gravação anterior.
+Segmento da rosca abriu o extrato filtrado e Voltar retornou às análises.
+Despesa e orçamento recuperados após force-stop sem Wi-Fi e dados móveis.
+Modo de privacidade ocultou o valor no saldo, no orçamento e na lista.
+Início sem rolagem horizontal em larguras CSS 320, 360, 390 e 412.

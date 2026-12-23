@@ -1,0 +1,14 @@
+{
+  "address": "127.0.0.1:8080",
+  "database": "prumo-ai.sqlite",
+  "certificate": "",
+  "privateKey": "",
+  "models": [],
+  "providerKeys": {
+    "openai": "",
+    "anthropic": "",
+    "gemini": "",
+    "compatible": ""
+  },
+  "compatibleBaseURL": ""
+}
