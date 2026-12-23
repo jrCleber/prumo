@@ -1,13 +1,6 @@
 # Histórico de versões do Prumo
 
-## [0.3.1]
-
-### Corrigido
-
-- O orçamento abre assim que o login com e-mail ou Google é concluído. O cadastro e a saída também atualizam a tela assim que o Firebase confirma a operação.
-- O instalador pela CLI explica quando a atualização é recusada por assinatura diferente ou por uma versão inferior e orienta a preservar a instalação e os dados.
-
-## [0.3.0] - 2026-12-23
+## [0.2.1]
 
 ### Adicionado
 
@@ -15,6 +8,8 @@
 - Versão instalada, busca manual de atualizações e notificações opcionais em Configurações.
 - Histórico de versões consultado pela página de instalação.
 - Manifesto da release com versão, pacote, SHA-256 do APK e certificado de assinatura.
+- Login obrigatório na primeira tela, com e-mail e senha ou Google. O botão do Google usa o ícone oficial.
+- Cadastro, recuperação de senha e tela Conta Prumo para conferir a sessão e sair.
 
 ### Aprimorado
 
@@ -22,18 +17,14 @@
 - A verificação exige uma compilação mais recente, o mesmo pacote e a mesma assinatura. O download é aberto no navegador e a instalação é confirmada no Android.
 - O terminal informa os caminhos completos do APK, do AAB e do manifesto.
 
-## [0.2.1]
-
-### Adicionado
-
-- Login obrigatório na primeira tela, com e-mail e senha ou Google. O botão do Google usa o ícone oficial.
-- Cadastro, recuperação de senha e tela Conta Prumo para conferir a sessão e sair.
-
-### Aprimorado
-
 - A sessão salva permite voltar ao orçamento offline. Os lançamentos continuam armazenados no aparelho.
 - Build de produção guiado, com criação e reutilização da chave de assinatura no terminal.
 - Nomes de APK e AAB incluem a versão. Builds de teste e produção têm pastas próprias.
+
+### Corrigido
+
+- O orçamento abre assim que o login com e-mail ou Google é concluído. O cadastro e a saída também atualizam a tela assim que o Firebase confirma a operação.
+- O instalador pela CLI explica quando a atualização é recusada por assinatura diferente ou por uma versão inferior e orienta a preservar a instalação e os dados.
 
 ### Removido
 

@@ -44,8 +44,8 @@ O build imprime no terminal os caminhos completos do APK e do AAB que salvou. O 
 
 | Canal | APK | AAB |
 | --- | --- | --- |
-| Depuração | `dist/android/debug/prumo-0.3.1.apk` | `dist/android/debug/prumo-0.3.1.aab` |
-| Produção | `dist/android/production/prumo-0.3.1.apk` | `dist/android/production/prumo-0.3.1.aab` |
+| Depuração | `dist/android/debug/prumo-0.2.1.apk` | `dist/android/debug/prumo-0.2.1.aab` |
+| Produção | `dist/android/production/prumo-0.2.1.apk` | `dist/android/production/prumo-0.2.1.aab` |
 
 Para instalar via ADB, use `go run ./cmd/prumo android install [SERIAL]` para debug ou `go run ./cmd/prumo android install-release [SERIAL]` para produção. Sem serial, a CLI permite escolher quando há mais de um dispositivo conectado.
 
@@ -76,7 +76,7 @@ Os comandos individuais `apk`, `apk-release`, `apks` e `aab` continuam disponív
 
 O APK verifica a release ao abrir o app ou retomá-lo e quando a pessoa toca em **Configurações → Versão do app → Buscar atualizações**. Uma atualização compatível aparece na tela inicial. Para receber também um aviso na barra do Android, ative **Notificações de novas versões** e permita as notificações. O Android agenda a verificação em segundo plano a cada seis horas com rede disponível e pode adiá-la conforme as condições do aparelho. O botão de atualização abre o APK no navegador e a pessoa confirma a instalação pelo Android. [Tarefas agendadas do Android](https://developer.android.com/reference/android/app/job/JobInfo.Builder#setPeriodic(long)) · [Publicar releases no GitHub](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
 
-O aviso está disponível a partir do APK 0.3.0. Quem está em uma versão anterior precisa instalar essa atualização manualmente. A configuração `releaseRepository` aponta o APK para o repositório GitHub da distribuição. Em um fork, use o repositório próprio ou deixe o campo vazio para desativar a consulta. O AAB para a Google Play abre a página do app na loja para atualizações. [Política de atualizações da Google Play](https://support.google.com/googleplay/android-developer/answer/16559646)
+O aviso está disponível no Prumo 0.2.1 a partir da compilação 5. Quem tem um APK anterior sem a opção **Buscar atualizações** precisa atualizar manualmente uma vez. A configuração `releaseRepository` aponta o APK para o repositório GitHub da distribuição. Em um fork, use o repositório próprio ou deixe o campo vazio para desativar a consulta. O AAB para a Google Play abre a página do app na loja para atualizações. [Política de atualizações da Google Play](https://support.google.com/googleplay/android-developer/answer/16559646)
 
 ### Servir o APK no site
 
