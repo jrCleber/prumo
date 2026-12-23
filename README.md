@@ -1,3 +1,5 @@
+![Prumo, orçamento pessoal para Android](marca/prumo-capa.webp)
+
 # Prumo
 
 Aplicativo Android de orçamento pessoal em pt-BR. A primeira abertura pede login e, após autenticar, oferece a conta Carteira com saldo zero em uma instalação nova. O registro de movimentações e as consultas funcionam offline com uma sessão salva.
